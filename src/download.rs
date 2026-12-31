@@ -101,10 +101,8 @@ fn download_file(url: Url, target: &Path) -> Result<(), Error> {
     let client = reqwest::blocking::Client::builder()
         .user_agent("lilyenv")
         .build()?;
-    let response = client.get(url).send()?;
-    let mut file = File::create(target)?;
-    let mut content = std::io::Cursor::new(response.bytes()?);
-    std::io::copy(&mut content, &mut file)?;
+    let content = client.get(url).send()?.error_for_status()?.bytes()?;
+    std::fs::write(target, content)?;
     Ok(())
 }
 
